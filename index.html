@@ -259,7 +259,6 @@
 
   <nav>
     <div class="brand">2026 WRAP</div>
-    <button class="nav-btn" id="openQrTop" type="button">QR Code</button>
   </nav>
 
   <main>
@@ -283,21 +282,8 @@
     <section class="finale">
       <h2>Here’s to 2027</h2>
       <p>Click anywhere for fireworks</p>
-      <button class="nav-btn" id="openQrBottom" type="button">Generate QR Code</button>
     </section>
   </main>
-
-  <div class="modal" id="qrModal">
-    <div class="modal-box">
-      <h3>Share via QR Code</h3>
-      <input id="qrUrl" type="url" value="https://carmillenofable.github.io/ForArsen/" />
-      <img id="qrImg" alt="QR Code" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fcarmillenofable.github.io%2FForArsen%2F" />
-      <div class="row">
-        <button class="nav-btn" id="updateQr" type="button">Update QR</button>
-        <button class="nav-btn" id="closeQr" type="button">Close</button>
-      </div>
-    </div>
-  </div>
 
   <script>
     const memories = [
@@ -387,19 +373,6 @@
       });
     }, { threshold: 0.15 });
     document.querySelectorAll(".letter-p").forEach((p) => observer.observe(p));
-
-    // QR modal
-    const modal = document.getElementById("qrModal");
-    const qrUrl = document.getElementById("qrUrl");
-    const qrImg = document.getElementById("qrImg");
-    const openQr = () => modal.classList.add("open");
-    document.getElementById("openQrTop").addEventListener("click", openQr);
-    document.getElementById("openQrBottom").addEventListener("click", openQr);
-    document.getElementById("closeQr").addEventListener("click", () => modal.classList.remove("open"));
-    document.getElementById("updateQr").addEventListener("click", () => {
-      const val = qrUrl.value.trim() || "https://carmillenofable.github.io/ForArsen/";
-      qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(val);
-    });
   </script>
 </body>
 </html>
