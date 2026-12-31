@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 — Gazette (Arsen)</title>
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --card: #16161a;
+      --text: #f5f5f7;
+      --muted: #b3b3bd;
+      --red: #e63946;
+      --red-soft: #ff4d6d;
+      --border: rgba(230, 57, 70, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #1b0d12 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    #fireworks {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Envelope Intro */
+    .envelope-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 13, 15, 0.96);
+      display: grid;
+      place-items: center;
+      z-index: 50;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .envelope-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .envelope-btn {
+      background: var(--card);
+      border: 1.5px solid var(--red);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      color: var(--text);
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 20px 60px rgba(230, 57, 70, 0.25);
+      max-width: 360px;
+      width: 90%;
+    }
+    .seal {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 1rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--red), var(--red-soft));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+    .envelope-btn h2 { font-size: 1.35rem; margin-bottom: 0.4rem; }
+    .envelope-btn p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(13, 13, 15, 0.78);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.25rem;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.04em; color: var(--red-soft); }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--red);
+      color: var(--text);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .nav-btn:hover { background: var(--red); }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 5rem;
+    }
+
+    header.hero {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .tag {
+      display: inline-block;
+      color: var(--red-soft);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.9rem;
+    }
+    header.hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+    }
+    header.hero p { color: var(--muted); }
+
+    /* Gallery */
+    .section-title {
+      font-size: 1.35rem;
+      margin-bottom: 1.25rem;
+      border-left: 3px solid var(--red);
+      padding-left: 0.75rem;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.35rem;
+      margin-bottom: 4rem;
+    }
+    .polaroid {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.75rem 0.75rem 1.1rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease;
+    }
+    .polaroid:hover { transform: translateY(-4px); }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      background: #09090b;
+    }
+    .caption {
+      margin-top: 0.75rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+    .moment {
+      margin-top: 0.2rem;
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--red-soft);
+    }
+
+    /* Letter */
+    .letter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: clamp(1.5rem, 4vw, 2.75rem);
+      margin-bottom: 3.5rem;
+    }
+    .letter-p {
+      margin-bottom: 1.25rem;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .letter-p.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .letter-p:last-child { margin-bottom: 0; }
+
+    /* Finale */
+    .finale {
+      text-align: center;
+      background: linear-gradient(180deg, rgba(230, 57, 70, 0.14), rgba(22, 22, 26, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2.5rem 1.5rem;
+    }
+    .finale h2 { font-size: 1.8rem; margin-bottom: 0.6rem; }
+    .finale p { color: var(--muted); margin-bottom: 1.4rem; }
+
+    /* QR Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      place-items: center;
+      z-index: 60;
+      padding: 1rem;
+    }
+    .modal.open { display: grid; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--red);
+      border-radius: 16px;
+      padding: 1.5rem;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+    }
+    .modal-box input {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d0d0f;
+      color: var(--text);
+      margin: 0.9rem 0;
+    }
+    .modal-box img {
+      width: 200px;
+      height: 200px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+      margin: 0.5rem auto 1rem;
+      display: block;
+    }
+    .row { display: flex; gap: 0.6rem; justify-content: center; }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+
+  <div class="envelope-screen" id="envelopeScreen">
+    <button class="envelope-btn" id="openEnvelope" type="button">
+      <div class="seal">2027</div>
+      <h2>For Gazette (Arsen)</h2>
+      <p>Tap to open your New Year memory wrap</p>
+    </button>
+  </div>
+
+  <nav>
+    <div class="brand">2027 WRAP</div>
+    <button class="nav-btn" id="openQrTop" type="button">QR Code</button>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="tag">New Year Memory Wrap</div>
+      <h1>Happy New Year, Arsen</h1>
+      <p>A few moments we shared, and a letter for 2027.</p>
+    </header>
+
+    <h2 class="section-title">Our Memories</h2>
+    <section class="gallery" id="gallery"></section>
+
+    <h2 class="section-title">Letter for You</h2>
+    <article class="letter-card" id="letter">
+      <p class="letter-p">Happy New Year, Gazette (aka "Arsen").</p>
+      <p class="letter-p">Before this year officially comes to a close, I just wanted to take a moment to thank you for everything we’ve been through and all the time we’ve spent together. Thank you for always being there for me. I know I haven’t always been the most vocal about it, and I sometimes have a hard time opening up or letting myself be vulnerable with you, but please know that I genuinely appreciate your presence in my life.</p>
+      <p class="letter-p">It really means so much to me that you kept showing up, even when you had so much on your own plate that you never talk about. Please know that you are loved, and you are seen. I also want to say sorry for the times I wasn’t able to reach out or be there the way I wanted to, for whatever reason. Thank you for being weird with me—I’m really looking forward to being weird with you next year, too.</p>
+      <p class="letter-p">As we step into 2027, I hope we can finally leave the past and all its weight behind us, while still holding onto the memories and lessons that shaped us into who we are today. More than anything, I wish you genuine happiness this coming year, endless blessings, and the strength to keep going until you achieve all the dreams you always talk about. You truly deserve it. Happy New Year!</p>
+    </article>
+
+    <section class="finale">
+      <h2>Here’s to 2027</h2>
+      <p>Click anywhere for fireworks, or share this page via QR code.</p>
+      <button class="nav-btn" id="openQrBottom" type="button">Generate QR Code</button>
+    </section>
+  </main>
+
+  <div class="modal" id="qrModal">
+    <div class="modal-box">
+      <h3>Share via QR Code</h3>
+      <input id="qrUrl" type="url" value="https://carmillenofable.github.io/ForArsen/" />
+      <img id="qrImg" alt="QR Code" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fcarmillenofable.github.io%2FForArsen%2F" />
+      <div class="row">
+        <button class="nav-btn" id="updateQr" type="button">Update QR</button>
+        <button class="nav-btn" id="closeQr" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const memories = [
+      { src: "Photo1.png", caption: "Late night duo", moment: "MOMENT 01" },
+      { src: "Photo2.png", caption: "Summit 1 check-in", moment: "MOMENT 02" },
+      { src: "Photo3.jpg", caption: "Hallway vibes", moment: "MOMENT 03" },
+      { src: "Photo4.png", caption: "Poolside pause", moment: "MOMENT 04" },
+      { src: "Photo5.jpg", caption: "Beach crew", moment: "MOMENT 05" },
+      { src: "Photo6.jpg", caption: "Rain & hills", moment: "MOMENT 06" },
+      { src: "Photo7.png", caption: "Lantern nights", moment: "MOMENT 07" },
+      { src: "Photo8.jpg", caption: "Ocean float", moment: "MOMENT 08" },
+      { src: "Photo9.png", caption: "NYENYENYENYE", moment: "MOMENT 09" },
+      { src: "Photo10.jpg", caption: "Crimson room", moment: "MOMENT 10" }
+    ];
+
+    const gallery = document.getElementById("gallery");
+    memories.forEach((m) => {
+      const card = document.createElement("div");
+      card.className = "polaroid";
+      card.innerHTML = `
+        <img src="${m.src}" alt="${m.caption}" />
+        <div class="caption">${m.caption}</div>
+        <div class="moment">${m.moment}</div>
+      `;
+      gallery.appendChild(card);
+    });
+
+    // Envelope & fireworks
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function burst(x, y) {
+      const colors = ["#e63946", "#ff4d6d", "#ffccd5", "#ffffff"];
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36;
+        const speed = 1.5 + Math.random() * 3.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.alpha *= 0.96;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".modal")) burst(e.clientX, e.clientY);
+    });
+
+    const envelopeScreen = document.getElementById("envelopeScreen");
+    document.getElementById("openEnvelope").addEventListener("click", () => {
+      envelopeScreen.classList.add("hidden");
+      burst(window.innerWidth / 2, window.innerHeight / 2);
+    });
+
+    // Letter reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".letter-p").forEach((p) => observer.observe(p));
+
+    // QR modal
+    const modal = document.getElementById("qrModal");
+    const qrUrl = document.getElementById("qrUrl");
+    const qrImg = document.getElementById("qrImg");
+    const openQr = () => modal.classList.add("open");
+    document.getElementById("openQrTop").addEventListener("click", openQr);
+    document.getElementById("openQrBottom").addEventListener("click", openQr);
+    document.getElementById("closeQr").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("updateQr").addEventListener("click", () => {
+      const val = qrUrl.value.trim() || "https://carmillenofable.github.io/ForArsen/";
+      qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(val);
+    });
+  </script>
+</body>
+</html>
