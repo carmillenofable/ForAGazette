@@ -86,9 +86,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.75rem;
       padding: 0.85rem 1.25rem;
     }
     .brand { font-weight: 700; letter-spacing: 0.04em; color: var(--red-soft); }
+    .page-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; }
     .nav-btn {
       background: transparent;
       border: 1px solid var(--red);
@@ -97,8 +99,15 @@
       border-radius: 999px;
       cursor: pointer;
       font-size: 0.85rem;
+      transition: background 0.2s ease, opacity 0.2s ease;
     }
-    .nav-btn:hover { background: var(--red); }
+    .nav-btn:hover,
+    .nav-btn.active { background: var(--red); }
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      background: transparent;
+    }
 
     main {
       position: relative;
@@ -106,11 +115,12 @@
       max-width: 900px;
       margin: 0 auto;
       padding: 3rem 1.25rem 5rem;
+      touch-action: pan-y;
     }
 
     header.hero {
       text-align: center;
-      margin-bottom: 3.5rem;
+      margin-bottom: 2.5rem;
     }
     .tag {
       display: inline-block;
@@ -130,6 +140,17 @@
     }
     header.hero p { color: var(--muted); }
 
+    /* Separate pages */
+    .page { display: none; }
+    .page.active {
+      display: block;
+      animation: pageFade 0.35s ease;
+    }
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     /* Gallery */
     .section-title {
       font-size: 1.35rem;
@@ -141,7 +162,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 1.35rem;
-      margin-bottom: 4rem;
+      margin-bottom: 2rem;
     }
     .polaroid {
       background: var(--card);
@@ -151,7 +172,9 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
       transition: transform 0.25s ease;
     }
-    .polaroid:hover { transform: translateY(-4px); }
+    .polaroid:nth-child(odd) { transform: rotate(-1.4deg); }
+    .polaroid:nth-child(even) { transform: rotate(1.4deg); }
+    .polaroid:hover { transform: rotate(0deg) translateY(-4px) scale(1.02); }
     .polaroid img {
       width: 100%;
       aspect-ratio: 4 / 5;
@@ -180,7 +203,7 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: clamp(1.5rem, 4vw, 2.75rem);
-      margin-bottom: 3.5rem;
+      margin-bottom: 2rem;
     }
     .letter-p {
       margin-bottom: 1.25rem;
@@ -201,49 +224,23 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 2.5rem 1.5rem;
+      margin-bottom: 2rem;
     }
     .finale h2 { font-size: 1.8rem; margin-bottom: 0.6rem; }
-    .finale p { color: var(--muted); margin-bottom: 1.4rem; }
+    .finale p { color: var(--muted); }
 
-    /* QR Modal */
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      place-items: center;
-      z-index: 60;
-      padding: 1rem;
+    /* Page Pager */
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
     }
-    .modal.open { display: grid; }
-    .modal-box {
-      background: var(--card);
-      border: 1px solid var(--red);
-      border-radius: 16px;
-      padding: 1.5rem;
-      max-width: 380px;
-      width: 100%;
-      text-align: center;
+    .pager-status {
+      color: var(--muted);
+      font-size: 0.88rem;
     }
-    .modal-box input {
-      width: 100%;
-      padding: 0.65rem 0.8rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0d0d0f;
-      color: var(--text);
-      margin: 0.9rem 0;
-    }
-    .modal-box img {
-      width: 200px;
-      height: 200px;
-      border-radius: 12px;
-      background: #fff;
-      padding: 8px;
-      margin: 0.5rem auto 1rem;
-      display: block;
-    }
-    .row { display: flex; gap: 0.6rem; justify-content: center; }
   </style>
 </head>
 <body>
@@ -259,30 +256,50 @@
 
   <nav>
     <div class="brand">2026 WRAP</div>
+    <div class="page-tabs">
+      <button class="nav-btn active" type="button" data-go="0">Memories</button>
+      <button class="nav-btn" type="button" data-go="1">Letter</button>
+      <button class="nav-btn" type="button" data-go="2">2027</button>
+    </div>
   </nav>
 
-  <main>
+  <main id="pagesContainer">
     <header class="hero">
       <div class="tag">Our Little Moments Together</div>
       <h1>Happy New Year, Arsen</h1>
       <p>A few moments we shared in 2026</p>
     </header>
 
-    <h2 class="section-title">Our Memories</h2>
-    <section class="gallery" id="gallery"></section>
-
-    <h2 class="section-title">Letter for You</h2>
-    <article class="letter-card" id="letter">
-      <p class="letter-p">Happy New Year, Gazette (aka "Arsen").</p>
-      <p class="letter-p">Before this year officially comes to a close, I just wanted to take a moment to thank you for everything we’ve been through and all the time we’ve spent together. Thank you for always being there for me. I know I haven’t always been the most vocal about it, and I sometimes have a hard time opening up or letting myself be vulnerable with you, but please know that I genuinely appreciate your presence in my life.</p>
-      <p class="letter-p">It really means so much to me that you kept showing up, even when you had so much on your own plate that you never talk about. Please know that you are loved, and you are seen. I also want to say sorry for the times I wasn’t able to reach out or be there the way I wanted to, for whatever reason. Thank you for being weird with me—I’m really looking forward to being weird with you next year, too.</p>
-      <p class="letter-p">As we step into 2027, I hope we can finally leave the past and all its weight behind us, while still holding onto the memories and lessons that shaped us into who we are today. More than anything, I wish you genuine happiness this coming year, endless blessings, and the strength to keep going until you achieve all the dreams you always talk about. You truly deserve it. Happy New Year!</p>
-    </article>
-
-    <section class="finale">
-      <h2>Here’s to 2027</h2>
-      <p>Click anywhere for fireworks</p>
+    <!-- Page 0: Memories -->
+    <section class="page active" data-page="0">
+      <h2 class="section-title">Our Memories</h2>
+      <div class="gallery" id="gallery"></div>
     </section>
+
+    <!-- Page 1: Letter -->
+    <section class="page" data-page="1">
+      <h2 class="section-title">Letter for You</h2>
+      <article class="letter-card" id="letter">
+        <p class="letter-p">Happy New Year, Gazette (aka "Arsen").</p>
+        <p class="letter-p">Before this year officially comes to a close, I just wanted to take a moment to thank you for everything we’ve been through and all the time we’ve spent together. Thank you for always being there for me. I know I haven’t always been the most vocal about it, and I sometimes have a hard time opening up or letting myself be vulnerable with you, but please know that I genuinely appreciate your presence in my life.</p>
+        <p class="letter-p">It really means so much to me that you kept showing up, even when you had so much on your own plate that you never talk about. Please know that you are loved, and you are seen. I also want to say sorry for the times I wasn’t able to reach out or be there the way I wanted to, for whatever reason. Thank you for being weird with me—I’m really looking forward to being weird with you next year, too.</p>
+        <p class="letter-p">As we step into 2027, I hope we can finally leave the past and all its weight behind us, while still holding onto the memories and lessons that shaped us into who we are today. More than anything, I wish you genuine happiness this coming year, endless blessings, and the strength to keep going until you achieve all the dreams you always talk about. You truly deserve it. Happy New Year!</p>
+      </article>
+    </section>
+
+    <!-- Page 2: Finale -->
+    <section class="page" data-page="2">
+      <div class="finale">
+        <h2>Here’s to 2027</h2>
+        <p>Click anywhere for fireworks</p>
+      </div>
+    </section>
+
+    <div class="pager">
+      <button class="nav-btn" id="prevPage" type="button" disabled>Prev</button>
+      <span class="pager-status" id="pageStatus">Page 1 of 3</span>
+      <button class="nav-btn" id="nextPage" type="button">Next</button>
+    </div>
   </main>
 
   <script>
@@ -310,6 +327,57 @@
       `;
       gallery.appendChild(card);
     });
+
+    // Separate pages + Prev/Next + Swipe
+    const pages = Array.from(document.querySelectorAll(".page"));
+    const tabs = Array.from(document.querySelectorAll("[data-go]"));
+    const prevBtn = document.getElementById("prevPage");
+    const nextBtn = document.getElementById("nextPage");
+    const statusEl = document.getElementById("pageStatus");
+    let currentPage = 0;
+
+    function revealLetterIfNeeded(index) {
+      if (index === 1) {
+        document.querySelectorAll(".letter-p").forEach((p, i) => {
+          setTimeout(() => p.classList.add("visible"), i * 110);
+        });
+      }
+    }
+
+    function showPage(index) {
+      currentPage = Math.max(0, Math.min(pages.length - 1, index));
+      pages.forEach((p, i) => p.classList.toggle("active", i === currentPage));
+      tabs.forEach((t) => t.classList.toggle("active", Number(t.dataset.go) === currentPage));
+      prevBtn.disabled = currentPage === 0;
+      nextBtn.disabled = currentPage === pages.length - 1;
+      statusEl.textContent = `Page ${currentPage + 1} of ${pages.length}`;
+      revealLetterIfNeeded(currentPage);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    prevBtn.addEventListener("click", () => showPage(currentPage - 1));
+    nextBtn.addEventListener("click", () => showPage(currentPage + 1));
+    tabs.forEach((t) => t.addEventListener("click", () => showPage(Number(t.dataset.go))));
+
+    const swipeArea = document.getElementById("pagesContainer");
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    swipeArea.addEventListener("touchstart", (e) => {
+      const touch = e.changedTouches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+    }, { passive: true });
+
+    swipeArea.addEventListener("touchend", (e) => {
+      const touch = e.changedTouches[0];
+      const dx = touch.clientX - touchStartX;
+      const dy = touch.clientY - touchStartY;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (dx < 0 && currentPage < pages.length - 1) showPage(currentPage + 1);
+        if (dx > 0 && currentPage > 0) showPage(currentPage - 1);
+      }
+    }, { passive: true });
 
     // Envelope & fireworks
     const canvas = document.getElementById("fireworks");
@@ -365,14 +433,6 @@
       envelopeScreen.classList.add("hidden");
       burst(window.innerWidth / 2, window.innerHeight / 2);
     });
-
-    // Letter reveal
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) entry.target.classList.add("visible");
-      });
-    }, { threshold: 0.15 });
-    document.querySelectorAll(".letter-p").forEach((p) => observer.observe(p));
   </script>
 </body>
 </html>
