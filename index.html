@@ -37,7 +37,7 @@
     #hearts-bg { z-index: 0; }
     #fireworks { z-index: 15; }
 
-    /* Envelope Intro */
+    /* Envelope Intro & Countdown Lock */
     .envelope-screen {
       position: fixed;
       inset: 0;
@@ -64,6 +64,10 @@
       max-width: 360px;
       width: 90%;
     }
+    .envelope-btn:disabled {
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
     .seal {
       width: 64px;
       height: 64px;
@@ -78,6 +82,12 @@
     }
     .envelope-btn h2 { font-size: 1.35rem; margin-bottom: 0.4rem; }
     .envelope-btn p { color: var(--muted); font-size: 0.95rem; }
+    #unlockTimer {
+      margin-top: 0.85rem;
+      font-size: 0.9rem;
+      color: var(--red-soft);
+      font-weight: 600;
+    }
 
     /* Nav */
     nav {
@@ -279,10 +289,11 @@
   <canvas id="fireworks"></canvas>
 
   <div class="envelope-screen" id="envelopeScreen">
-    <button class="envelope-btn" id="openEnvelope" type="button">
+    <button class="envelope-btn" id="openEnvelope" type="button" disabled>
       <div class="seal">2026</div>
       <h2>For Gazette (a.k.a Arsen)</h2>
       <p>Tap to open our little moments</p>
+      <div id="unlockTimer"></div>
     </button>
   </div>
 
@@ -518,8 +529,31 @@
       if (!e.target.closest(".modal")) burst(e.clientX, e.clientY);
     });
 
+    // Countdown lock: December 31, 2026 at 11:00 PM PHT (UTC+8)
+    const unlockAt = new Date("2026-12-31T23:00:00+08:00").getTime();
     const envelopeScreen = document.getElementById("envelopeScreen");
-    document.getElementById("openEnvelope").addEventListener("click", () => {
+    const openBtn = document.getElementById("openEnvelope");
+    const timerEl = document.getElementById("unlockTimer");
+
+    function updateCountdown() {
+      const diff = unlockAt - Date.now();
+      if (diff <= 0) {
+        openBtn.disabled = false;
+        timerEl.textContent = "Unlocked — tap to open";
+        return;
+      }
+      openBtn.disabled = true;
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      timerEl.textContent = `Opens Dec 31, 11:00 PM (PHT) in ${hrs}h ${mins}m ${secs}s`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    openBtn.addEventListener("click", () => {
+      if (Date.now() < unlockAt) return;
       envelopeScreen.classList.add("hidden");
       burst(window.innerWidth / 2, window.innerHeight / 2);
     });
